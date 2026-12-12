@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.vitest-tmp/
 
 # Supabase CLI cache (migrations live in app-reservas-canchas)
 /supabase/.temp/

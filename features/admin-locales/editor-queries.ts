@@ -77,7 +77,7 @@ export async function getAdminLocalEditor(localId: string): Promise<AdminLocalEd
     supabase
       .from('canchas')
       .select(
-        'id,nombre,superficie,activa,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))',
+        'id,nombre,superficie,descripcion,largo_metros,ancho_metros,activa,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))',
       )
       .eq('local_id', localId)
       .order('created_at'),
@@ -130,6 +130,9 @@ export async function getAdminLocalEditor(localId: string): Promise<AdminLocalEd
       id: court.id,
       name: court.nombre,
       surface: court.superficie,
+      description: court.descripcion,
+      lengthMeters: court.largo_metros,
+      widthMeters: court.ancho_metros,
       active: court.activa,
       sports: court.cancha_deportes.map((relation) => ({
         sportId: relation.deporte_id,

@@ -11,7 +11,7 @@ export async function getCourtsConfiguration() {
     supabase.from('deportes').select('id,nombre,icono').order('nombre'),
     supabase
       .from('canchas')
-      .select('id,nombre,superficie,activa,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))')
+      .select('id,nombre,superficie,descripcion,largo_metros,ancho_metros,activa,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))')
       .eq('local_id', local.id)
       .order('created_at'),
     supabase
@@ -33,6 +33,9 @@ export async function getCourtsConfiguration() {
       id: court.id,
       name: court.nombre,
       surface: court.superficie,
+      description: court.descripcion,
+      lengthMeters: court.largo_metros,
+      widthMeters: court.ancho_metros,
       active: court.activa,
       photos: (photos ?? []).filter((photo) => photo.cancha_id === court.id).map((photo) => ({ id: photo.id, storagePath: photo.storage_path })),
       sports: court.cancha_deportes.map((relation) => ({

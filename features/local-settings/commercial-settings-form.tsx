@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import { saveCommercialSettingsAction } from './actions'
 import { getMinimumAdvanceDescription } from './advance-policy'
 import { useSettingsFormFeedback } from './form-feedback'
+import { localPhone } from './phone'
 import {
   initialSettingsActionState,
   type LocalSettings,
@@ -64,7 +65,7 @@ function PaymentMethodIcon({ type, enabled }: { type: PaymentMethodType; enabled
 
 function MethodFields({ type, current }: { type: PaymentMethodType; current?: LocalPaymentMethod }) {
   if (type === 'yape' || type === 'plin') {
-    return <div className="mt-3 grid gap-3 sm:grid-cols-2"><Input name={`payment_${type}_phone`} defaultValue={current?.phone ?? ''} inputMode="numeric" maxLength={9} placeholder="Celular de 9 dígitos" /><Input name={`payment_${type}_holder`} defaultValue={current?.holder ?? ''} maxLength={100} placeholder="Nombre que verá el cliente" /></div>
+    return <div className="mt-3 grid gap-3 sm:grid-cols-2"><Input name={`payment_${type}_phone`} defaultValue={localPhone(current?.phone)} inputMode="numeric" maxLength={9} placeholder="Celular de 9 dígitos" /><Input name={`payment_${type}_holder`} defaultValue={current?.holder ?? ''} maxLength={100} placeholder="Nombre que verá el cliente" /></div>
   }
   if (type === 'transferencia') {
     return <div className="mt-3 grid gap-3 sm:grid-cols-2"><Input name="payment_transferencia_bank" defaultValue={current?.bank ?? ''} maxLength={60} placeholder="Banco" /><Input name="payment_transferencia_holder" defaultValue={current?.holder ?? ''} maxLength={100} placeholder="Titular de la cuenta" /><Input name="payment_transferencia_account" defaultValue={current?.accountNumber ?? ''} maxLength={40} placeholder="Número de cuenta" /><Input name="payment_transferencia_cci" defaultValue={current?.cci ?? ''} inputMode="numeric" maxLength={20} placeholder="CCI (opcional si hay cuenta)" /></div>

@@ -231,7 +231,7 @@ export async function getAdminLocalDetail(
       supabase
         .from('canchas')
         .select(
-          'id,nombre,superficie,activa,descripcion,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))',
+          'id,nombre,superficie,activa,descripcion,largo_metros,ancho_metros,cancha_deportes(deporte_id,tipo_soporte,precio_por_hora,deportes(nombre))',
         )
         .eq('local_id', localId)
         .order('created_at'),
@@ -315,6 +315,8 @@ export async function getAdminLocalDetail(
     id: court.id,
     name: court.nombre,
     surface: court.superficie,
+    lengthMeters: court.largo_metros,
+    widthMeters: court.ancho_metros,
     active: court.activa,
     description: court.descripcion,
     sports: court.cancha_deportes.map((relation) => ({

@@ -62,6 +62,8 @@ export type AdminLocalCourt = {
   surface: string | null
   active: boolean
   description: string | null
+  lengthMeters: number | null
+  widthMeters: number | null
   sports: Array<{
     sportId: string
     name: string

@@ -30,6 +30,9 @@ export async function saveCourtAction(_state: CourtActionState, formData: FormDa
     courtId: formData.get('courtId') ?? '',
     name: formData.get('name'),
     surface: formData.get('surface'),
+    description: formData.get('description') ?? '',
+    lengthMeters: formData.get('lengthMeters') ?? '',
+    widthMeters: formData.get('widthMeters') ?? '',
     sports,
   })
   if (!validation.success) return invalid(validation.error.flatten().fieldErrors)
@@ -42,6 +45,9 @@ export async function saveCourtAction(_state: CourtActionState, formData: FormDa
     p_cancha_id: validation.data.courtId as string,
     p_nombre: validation.data.name,
     p_superficie: validation.data.surface,
+    p_descripcion: validation.data.description,
+    p_largo_metros: validation.data.lengthMeters as number,
+    p_ancho_metros: validation.data.widthMeters as number,
     p_deportes: validation.data.sports,
   })
   if (error) {

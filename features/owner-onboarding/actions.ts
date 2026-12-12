@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getAccessContext } from '@/lib/auth/dal'
 import { createClient } from '@/utils/supabase/server'
-import { ownerApplicationMessages, translateOwnerApplicationError } from './messages'
+import { ownerApplicationDuplicateFieldErrors, ownerApplicationMessages, translateOwnerApplicationError } from './messages'
 import { ownerApplicationSchema } from './schema'
 import type { OwnerApplicationActionState, OwnerApplicationFields } from './types'
 
@@ -68,9 +68,11 @@ export async function submitOwnerApplication(
 
   if (error) {
     console.error('[owner-onboarding:submit]', { code: error.code })
+    const fieldErrors = ownerApplicationDuplicateFieldErrors(error)
     return {
       success: false,
-      message: translateOwnerApplicationError(error),
+      message: fieldErrors ? ownerApplicationMessages.invalidFields : translateOwnerApplicationError(error),
+      fieldErrors,
       values: fields,
     }
   }

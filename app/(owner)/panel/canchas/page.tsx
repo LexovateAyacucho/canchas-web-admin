@@ -34,7 +34,7 @@ export default async function OwnerCourtsPage() {
                       </span>
                       <div className="min-w-0">
                         <CardTitle className="truncate">{court.name}</CardTitle>
-                        <p className="mt-1 text-sm text-muted-foreground">{court.surface || 'Superficie sin especificar'}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{court.surface || 'Superficie sin especificar'}{court.lengthMeters != null && court.widthMeters != null ? ` · ${court.lengthMeters} × ${court.widthMeters} m` : ''}</p>
                       </div>
                     </div>
                     <Badge variant={court.active ? 'success' : 'neutral'}>{court.active ? 'Activa' : 'Inactiva'}</Badge>

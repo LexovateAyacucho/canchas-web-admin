@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { localPhone } from './phone'
 
-const phoneSchema = z.string().trim().regex(/^9\d{8}$/, 'Ingresa un celular peruano válido de 9 dígitos.')
+const phoneSchema = z.string().transform(localPhone).pipe(z.string().regex(/^9\d{8}$/, 'Ingresa un celular peruano válido de 9 dígitos.'))
 
 export const generalSettingsSchema = z.object({
   localId: z.uuid(),
@@ -8,7 +9,7 @@ export const generalSettingsSchema = z.object({
   description: z.string().trim().min(20, 'Describe el local con al menos 20 caracteres.').max(600),
   ruc: z.string().trim().refine((value) => value === '' || /^\d{11}$/.test(value), 'El RUC debe tener 11 dígitos.'),
   primaryPhone: phoneSchema,
-  secondaryPhone: z.string().trim().refine((value) => value === '' || /^9\d{8}$/.test(value), 'Ingresa un celular peruano válido.'),
+  secondaryPhone: z.string().transform(localPhone).pipe(z.string().refine((value) => value === '' || /^9\d{8}$/.test(value), 'Ingresa un celular peruano válido.')),
   address: z.string().trim().min(5, 'Escribe una dirección más precisa.').max(250),
   latitude: z.coerce.number().min(-90, 'Latitud fuera de rango.').max(90, 'Latitud fuera de rango.'),
   longitude: z.coerce.number().min(-180, 'Longitud fuera de rango.').max(180, 'Longitud fuera de rango.'),
@@ -27,7 +28,7 @@ export const commercialSettingsSchema = z.object({
     tipo: paymentTypeSchema,
     nombre_visible: z.string().trim().max(60),
     titular: z.string().trim().max(100),
-    telefono: z.string().trim(),
+    telefono: z.string().transform(localPhone),
     banco: z.string().trim().max(60),
     numero_cuenta: z.string().trim().max(40),
     cci: z.string().trim(),

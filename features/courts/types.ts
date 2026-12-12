@@ -12,6 +12,9 @@ export type CourtItem = {
   id: string
   name: string
   surface: string | null
+  description: string | null
+  lengthMeters: number | null
+  widthMeters: number | null
   active: boolean
   sports: CourtSport[]
   photos?: { id: string; storagePath: string }[]

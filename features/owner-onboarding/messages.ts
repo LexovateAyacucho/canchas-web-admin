@@ -4,8 +4,30 @@ export const ownerApplicationMessages = {
   permissionDenied: 'No tienes permiso para realizar esta acción',
   activeApplication: 'Ya tienes una solicitud activa en proceso de revisión',
   operationFailed: 'No se pudo completar la operación',
+  phoneAlreadyUsed: 'Este número de celular ya está registrado en otra cuenta.',
+  dniAlreadyUsed: 'Este DNI ya está registrado en otra cuenta.',
   submitted: 'Solicitud enviada',
 } as const
+
+export function ownerApplicationDuplicateFieldErrors(error: unknown) {
+  if (!error || typeof error !== 'object') return undefined
+
+  const candidate = error as { code?: unknown; message?: unknown; details?: unknown }
+  if (candidate.code !== '23505') return undefined
+
+  const message = typeof candidate.message === 'string' ? candidate.message : ''
+  const details = typeof candidate.details === 'string' ? candidate.details : ''
+
+  if (/\bidx_perfiles_telefono\b/.test(message) || /\bKey \(telefono\)=/.test(details)) {
+    return { telefono: [ownerApplicationMessages.phoneAlreadyUsed] }
+  }
+
+  if (/\bidx_perfiles_dni\b/.test(message) || /\bKey \(dni\)=/.test(details)) {
+    return { dni: [ownerApplicationMessages.dniAlreadyUsed] }
+  }
+
+  return undefined
+}
 
 export function translateOwnerApplicationError(error: unknown): string {
   if (!error || typeof error !== 'object') {

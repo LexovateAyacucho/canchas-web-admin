@@ -26,6 +26,7 @@ import { useSettingsFormFeedback } from "./form-feedback";
 import { MapLocationPicker, type LocationPatch } from "./map-location-picker";
 import { reverseGeocodeAddress } from "./map-geocoding";
 import { initialSettingsActionState, type LocalSettings } from "./types";
+import { localPhone } from "./phone";
 
 function errors(messages?: string[]) {
   return messages?.map((message) => ({ message }));
@@ -144,7 +145,7 @@ export function GeneralSettingsForm({ settings }: { settings: LocalSettings }) {
                   id="primaryPhone"
                   name="primaryPhone"
                   inputMode="tel"
-                  defaultValue={settings.telefono_contacto_principal}
+                  defaultValue={localPhone(settings.telefono_contacto_principal)}
                   maxLength={9}
                   required
                 />
@@ -161,7 +162,7 @@ export function GeneralSettingsForm({ settings }: { settings: LocalSettings }) {
                   id="secondaryPhone"
                   name="secondaryPhone"
                   inputMode="tel"
-                  defaultValue={settings.telefono_contacto_secundario ?? ""}
+                  defaultValue={localPhone(settings.telefono_contacto_secundario)}
                   maxLength={9}
                 />
                 <FieldError

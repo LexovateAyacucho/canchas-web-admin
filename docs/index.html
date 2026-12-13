@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Documentación técnica · Grassly</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="topbar"><div class="brand"><span>●</span> Grassly / documentación</div><small>Guía técnica para desarrollo y continuidad</small></header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Índice de documentación">
+    <label for="nav-search">Filtrar secciones</label><input id="nav-search" type="search" placeholder="Buscar en el índice…" autocomplete="off"><small id="search-status" role="status"></small>
+    <nav aria-label="Secciones">
+      <h2>Comenzar</h2>
+      <a href="#vision" data-search-item="visión general grassly web mobile supabase">Visión general</a>
+      <a href="#inicio" data-search-item="inicio instalación requisitos entorno ejecutar npm">Entorno local</a>
+      <a href="#estructura" data-search-item="arquitectura estructura carpetas next react">Estructura y arquitectura</a>
+      <a href="#acceso" data-search-item="autenticación roles seguridad sesión permisos">Acceso y permisos</a>
+      <h2>Web</h2>
+      <a href="#publico" data-search-item="público landing registro solicitud">Sitio público y registro</a>
+      <a href="#dueno" data-search-item="dueño propietario local canchas horarios publicación">Panel del propietario</a>
+      <a href="#agenda" data-search-item="agenda reservas pagos comprobantes cliente">Agenda y reservas</a>
+      <a href="#tarifas" data-search-item="tarifas precios promociones recurrentes">Tarifas</a>
+      <a href="#operacion" data-search-item="caja clientes reportes sedes suscripción">Caja, clientes y reportes</a>
+      <a href="#admin" data-search-item="administrador general supervisión solicitudes moderación">Superadministración</a>
+      <a href="#android" data-search-item="android actualización obligatoria versión eas google play">Actualización Android</a>
+      <h2>Desarrollo y operación</h2>
+      <a href="#integraciones" data-search-item="integraciones supabase mapbox mercado pago realtime storage">Integraciones</a>
+      <h2>Mercado Pago</h2>
+      <a href="#mp-mapa" data-search-item="mercado pago dos integraciones marketplace suscripción">Dos integraciones</a>
+      <a href="#mp-configuracion" data-search-item="mercado pago url oauth webhooks redirect configuración developers">URL y aplicaciones</a>
+      <a href="#mp-secretos" data-search-item="mercado pago secrets variables tokens vault">Secretos y variables</a>
+      <a href="#mp-marketplace" data-search-item="mercado pago marketplace oauth reservas checkout">Marketplace y reservas</a>
+      <a href="#mp-billing" data-search-item="mercado pago billing suscripción facturas cobro sedes">Suscripciones</a>
+      <a href="#mp-funciones" data-search-item="mercado pago edge functions mapa">Mapa de funciones</a>
+      <a href="#mp-cron" data-search-item="mercado pago cron conciliación webhook">Conciliación y cron</a>
+      <a href="#mp-cambio" data-search-item="mercado pago cambiar rotar cuenta credenciales">Cambiar cuenta o aplicación</a>
+      <a href="#mp-diagnostico" data-search-item="mercado pago errores diagnóstico pruebas">Diagnóstico y pruebas</a>
+      <a href="#mp-fuentes" data-search-item="mercado pago fuentes referencias documentación">Fuentes y alcance</a>
+      <a href="#referencia" data-search-item="rutas rpc funciones archivos referencia">Referencia técnica</a>
+      <a href="#despliegue" data-search-item="despliegue vercel build producción variables">Despliegue</a>
+      <a href="#incidencias" data-search-item="problemas errores incidencias logs mantenimiento">Incidencias y mantenimiento</a>
+      <a href="#futuro" data-search-item="documentaciones relacionadas app móvil expo supabase backend">Documentaciones relacionadas</a>
+    </nav>
+  </aside>
+  <main id="contenido" class="content">
+    <div class="hero"><div class="eyebrow">Documentación técnica · Web</div><h1>Conoce, opera y evoluciona Grassly.</h1><p>Una guía para quienes desarrollan y mantienen la web de administración de canchas, desde el primer entorno local hasta sus flujos e integraciones.</p><div class="tags"><span class="tag">Next.js 16</span><span class="tag">Supabase</span><span class="tag">Web · primera edición</span><span class="tag">Revisado: 12 dic. 2026</span></div></div>
+
+    <section id="vision" class="doc-section"><div class="eyebrow">01 · Comenzar</div><h2>Visión general</h2>
+      <p>Grassly conecta a jugadores con locales deportivos. Esta aplicación web ofrece la página pública, la incorporación de propietarios, un panel de operación para sus locales y un panel de superadministración. La app Expo ofrece la experiencia del jugador; ambas utilizan servicios de Supabase.</p>
+      <div class="cards"><div class="card"><strong>Web</strong><p>Página pública y paneles para propietarios y superadministradores.</p></div><div class="card"><strong>App móvil</strong><p>Búsqueda, disponibilidad y reservas para jugadores. <a href="mobile.html">Consultar la guía móvil</a>.</p></div><div class="card"><strong>Supabase</strong><p>Autenticación, datos, funciones, archivos y servicios compartidos. <a href="supabase.html">Consultar la guía de Supabase</a>.</p></div></div>
+      <p>La base de datos valida las reglas sensibles de negocio, como disponibilidad, precio, permisos y transición de estados. La web presenta información, valida formularios y solicita operaciones autorizadas; una validación visual no sustituye la validación en el servidor o la base de datos.</p>
+      <div class="note">Esta guía describe el código web revisado en la revisión <code>7e42ce1</code>. No es un inventario completo del estado de producción; verifica el entorno activo y sus versiones antes de operar.</div>
+    </section>
+
+    <section id="inicio" class="doc-section"><div class="eyebrow">02 · Comenzar</div><h2>Entorno local</h2>
+      <h3>Requisitos</h3><p>Node.js y npm compatibles con Next.js 16.3.1, acceso al repositorio y a un proyecto Supabase apropiado para desarrollo. Consulta las versiones de Node exigidas por la versión instalada de Next.js y usa el archivo de bloqueo existente. El repositorio no fija actualmente una versión de Node en <code>package.json</code>.</p>
+      <ol><li>Obtén el repositorio y ejecuta <code>npm ci</code> en su raíz.</li><li>Copia <code>.env.example</code> a <code>.env.local</code> y completa los valores del ambiente de desarrollo.</li><li>Ejecuta <code>npm run dev</code> y abre <code>http://localhost:3000</code>.</li><li>Para verificar una entrega usa <code>npm run lint</code>, <code>npm test</code> y <code>npm run build</code>. Las pruebas sin seguimiento local no están necesariamente en el repositorio compartido.</li></ol>
+      <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Uso en la web</th></tr></thead><tbody>
+        <tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code></td><td>Dirección del proyecto Supabase.</td></tr><tr><td><code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code></td><td>Clave publicable para el cliente; las sesiones, políticas y funciones determinan los permisos.</td></tr><tr><td><code>NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN</code></td><td>Mapa y búsqueda de ubicación del local.</td></tr><tr><td><code>NEXT_PUBLIC_SUPPORT_EMAIL</code></td><td>Correo de contacto mostrado en la interfaz de moderación.</td></tr>
+      </tbody></table></div><p>Las variables con prefijo <code>NEXT_PUBLIC_</code> se incluyen en el navegador. Usa solo claves diseñadas para ser públicas y configura las restricciones del proveedor. Las claves privilegiadas y secretos de proveedores pertenecen al entorno seguro del backend, no a este archivo ni a la documentación.</p>
+      <div class="note warning">Trabaja con un ambiente de desarrollo separado cuando sea posible. Confirma a qué proyecto apunta la URL antes de probar acciones que escriban datos o inicien procesos de pago.</div>
+    </section>
+
+    <section id="estructura" class="doc-section"><div class="eyebrow">03 · Comenzar</div><h2>Estructura y arquitectura</h2>
+      <p>La web usa App Router, React y TypeScript. Las páginas de <code>app/</code> organizan rutas y layouts; la mayor parte de la lógica por dominio vive en <code>features/</code>. Los Server Components cargan datos para las páginas y los componentes de cliente implementan interacción, formularios y suscripciones en tiempo real.</p>
+      <div class="table-wrap"><table><thead><tr><th>Ubicación</th><th>Responsabilidad</th></tr></thead><tbody>
+        <tr><td><code>app/(public)</code></td><td>Landing, ingreso, solicitud, estado y páginas legales.</td></tr><tr><td><code>app/(owner)/panel</code></td><td>Rutas del propietario y sus locales.</td></tr><tr><td><code>app/(admin)/admin</code></td><td>Rutas de superadministración.</td></tr><tr><td><code>features/</code></td><td>Formularios, consultas, acciones, validaciones y tipos por módulo.</td></tr><tr><td><code>components/</code></td><td>Componentes reutilizables, navegación, interfaz y landing.</td></tr><tr><td><code>lib/auth/</code></td><td>Contexto de acceso, roles, selección de local y destinos.</td></tr><tr><td><code>utils/supabase/</code></td><td>Clientes de navegador y servidor, y renovación de sesión.</td></tr><tr><td><code>types/database.types.ts</code></td><td>Contrato TypeScript usado por el cliente Supabase.</td></tr><tr><td><code>supabase/migrations/</code></td><td>Migraciones presentes en este repositorio; no asumir que constituyen todo el historial.</td></tr>
+      </tbody></table></div><p>Un cambio típico parte de una página, consulta <code>features/&lt;módulo&gt;/queries.ts</code> y presenta componentes. Las escrituras suelen pasar por <code>actions.ts</code>, con validación de Zod y comprobación de acceso antes de invocar Supabase. Algunas integraciones se inician desde componentes cliente a través de Edge Functions.</p>
+      <p>El archivo <code>AGENTS.md</code> pide consultar la documentación instalada de Next.js en <code>node_modules/next/dist/docs/</code> antes de modificar código. Esto es relevante porque el proyecto usa una versión concreta del framework.</p>
+    </section>
+
+    <section id="acceso" class="doc-section"><div class="eyebrow">04 · Comenzar</div><h2>Acceso y permisos</h2>
+      <p>El ingreso ofrece Google y correo con contraseña en <code>/registro</code>. En el retorno OAuth, <code>/auth/callback</code> intercambia el código y continúa hacia <code>/auth/continue</code>. El destino posterior depende del perfil y del estado del local y de la suscripción.</p>
+      <ul><li><strong>Cliente:</strong> puede completar una solicitud de propietario y consultar su estado.</li><li><strong>Dueño:</strong> accede al panel según sus locales, suscripción y medidas de moderación.</li><li><strong>Superadministrador:</strong> accede a <code>/admin</code> y a las operaciones autorizadas de la plataforma.</li></ul>
+      <p><code>proxy.ts</code> delega en <code>utils/supabase/proxy.ts</code> la renovación de sesión y la redirección de rutas autenticadas. <code>lib/auth/dal.ts</code> obtiene las claims y el contexto de la cuenta; <code>lib/auth/access.ts</code> resuelve reglas y destinos. La cookie <code>grassly_active_local</code> recuerda la sede elegida, pero se contrasta contra los locales del usuario.</p>
+      <p>Al agregar una acción, valida sesión, rol y alcance del local en el servidor. Supabase aplica su propia autorización mediante políticas y funciones. No confíes en un botón oculto, un identificador enviado por el navegador o datos editables de usuario para conceder permisos.</p>
+    </section>
+
+    <section id="publico" class="doc-section"><div class="eyebrow">05 · Web</div><h2>Sitio público y solicitud</h2>
+      <p>La landing presenta el producto para dueños y la app para jugadores. También existen <code>/app-detalles</code>, <code>/terminos</code>, <code>/privacidad</code> y <code>/libro-de-reclamaciones</code>. La navegación pública y sus componentes viven en <code>components/landing/</code>; la página principal usa animaciones GSAP.</p>
+      <h3>Incorporación de un propietario</h3><ol><li>La persona inicia sesión desde <code>/registro</code>.</li><li>Si corresponde, completa <code>/completar-registro</code>; <code>features/owner-onboarding/</code> valida los datos y llama a <code>registrar_solicitud_propietario</code>.</li><li>El solicitante consulta <code>/estado-solicitud</code>; el administrador revisa la solicitud en <code>/admin/solicitudes</code>.</li><li>La aprobación, el rechazo o el trial se procesan mediante funciones de Supabase. El destino posterior depende de la respuesta y de la suscripción.</li></ol>
+      <p>El celular y el DNI de perfil tienen restricciones de unicidad. El formulario traduce los conflictos conocidos a errores por campo. Para cambiar este comportamiento, consulta <code>features/owner-onboarding/messages.ts</code> y <code>actions.ts</code>.</p>
+    </section>
+
+    <section id="dueno" class="doc-section"><div class="eyebrow">06 · Web</div><h2>Panel del propietario</h2>
+      <p>Las rutas <code>/panel</code> trabajan con el local activo. Su estado, la suscripción y una eventual moderación determinan qué acciones están disponibles. La cabecera permite cambiar de sede; el backend debe seguir validando el alcance de cada operación.</p>
+      <h3>Configuración y publicación</h3><p>En <code>/panel/configuracion</code> se administran datos generales, ubicación, imágenes, horarios, beneficios, medios de pago y política comercial. Las canchas se editan en <code>/panel/canchas</code>, donde se registran deportes, precio base y medidas opcionales. Las tarifas especiales se gestionan en su propio módulo.</p>
+      <p>La publicación es distinta del acceso operativo: <code>obtener_checklist_publicacion_local</code> comprueba datos, ubicación, imágenes, horarios, canchas y tarifas, adelanto, medios de pago y política. <code>cambiar_publicacion_local</code> aplica el cambio autorizado. Si el local tiene una suscripción habilitada pero requiere ubicación inicial, la configuración presenta primero los datos generales.</p>
+      <h3>Sedes y suscripción</h3><p><code>/panel/sedes</code> muestra sedes y cupos; <code>/panel/sedes/nueva</code> crea una sede con <code>crear_sede_adicional</code> cuando el acceso lo permite. <code>/panel/suscripcion</code> muestra la oferta, contrato y gestión de sedes. La autorización y los cupos se vuelven a verificar en el backend.</p>
+    </section>
+
+    <section id="agenda" class="doc-section"><div class="eyebrow">07 · Web</div><h2>Agenda y reservas</h2>
+      <p><code>/panel/agenda</code> reúne canchas, horarios y ocupaciones. El dueño puede registrar reservas manuales y gestionar operaciones disponibles según su estado, como confirmación o rechazo de comprobantes, reprogramación, cancelación, cobros, descuentos y ampliaciones. Las operaciones se implementan en <code>features/agenda/actions.ts</code> y consultan funciones de la base de datos.</p>
+      <p><code>/panel/reservas</code> muestra reservas e información asociada; las consultas autorizadas generan enlaces temporales para comprobantes privados cuando se necesitan. La agenda y otras vistas usan Supabase Realtime para solicitar una actualización de datos ante cambios. Realtime es una señal de refresco: la base conserva la autoridad sobre el estado real.</p>
+      <h3>Operación diaria</h3><p>El tablero combina horarios de atención, canchas y ocupaciones. Una reserva manual se prepara con cancha, deporte, fecha, horario y datos del cliente; las acciones gestionan cotización, adelanto, medio de pago y posibles excepciones. Al confirmar, se revalidan agenda, reservas, clientes, caja y reportes. El backend comprueba la disponibilidad nuevamente para evitar cruces.</p>
+      <h3>Comprobantes y seguimiento</h3><p>Cuando una reserva está pendiente de validación, la agenda presenta el comprobante para que el dueño lo revise. La confirmación y el rechazo pasan por RPC diferentes; el rechazo registra su motivo y afecta la disponibilidad según la regla del backend. Las ampliaciones, cobros y descuentos cuentan con acciones propias: consulta los permisos, estados admitidos y efectos en <code>features/agenda/actions.ts</code> antes de modificar el flujo.</p>
+      <div class="note">Una reserva creada por la app puede esperar pago o validación del comprobante. El dueño revisa y decide desde el panel. Los estados, vencimientos y conflictos deben verificarse en el backend, especialmente ante reservas concurrentes.</div>
+      <p>Archivos de referencia: <code>features/agenda/queries.ts</code>, <code>agenda-board.tsx</code>, <code>operation-forms.tsx</code>, y <code>features/reservations/queries.ts</code>. La <a href="mobile.html">guía móvil</a> describe la experiencia del jugador.</p>
+    </section>
+
+    <section id="tarifas" class="doc-section"><div class="eyebrow">08 · Web</div><h2>Tarifas</h2>
+      <p>El precio base se configura por combinación de cancha y deporte. En <code>/panel/tarifas</code> se administran reglas semanales recurrentes y promociones con fechas, horarios y objetivos. Las reglas recurrentes del formulario usan precio fijo; las promociones admiten precio fijo o descuento porcentual.</p>
+      <p><code>features/pricing/schema.ts</code> valida formato, periodos y objetivos; <code>rule-utils.ts</code> ayuda a identificar conflictos en la interfaz. <code>guardar_regla_tarifaria</code>, <code>eliminar_regla_tarifaria</code> y las funciones de cotización del backend aplican las reglas definitivas. No reproduzcas el cálculo final en el navegador.</p>
+      <p>La reserva conserva el desglose aplicado en el backend. Antes de cambiar prioridad o resolución de tarifas, contrasta el contrato efectivo con la app y la base de datos.</p>
+    </section>
+
+    <section id="operacion" class="doc-section"><div class="eyebrow">09 · Web</div><h2>Caja, clientes y reportes</h2>
+      <div class="table-wrap"><table><thead><tr><th>Ruta</th><th>Responsabilidad</th><th>Código principal</th></tr></thead><tbody>
+        <tr><td><code>/panel/caja</code></td><td>Cobros, movimientos y registros excepcionales del local; incluye consultas de liquidaciones de Mercado Pago.</td><td><code>features/caja/</code></td></tr>
+        <tr><td><code>/panel/clientes</code></td><td>Clientes relacionados con el local, reservas y avisos de cumpleaños.</td><td><code>features/clients/</code></td></tr>
+        <tr><td><code>/panel/reportes</code></td><td>Vistas operativas y de auditoría, filtros y exportación.</td><td><code>features/reportes/</code></td></tr>
+        <tr><td><code>/panel/mis-datos</code></td><td>Consulta y exportación de datos del propietario.</td><td><code>features/owner-data/</code></td></tr>
+        <tr><td><code>/panel/notificaciones/[id]</code></td><td>Abre la notificación y gestiona su lectura.</td><td><code>features/notifications/</code></td></tr>
+      </tbody></table></div><p>Las exportaciones tienen rutas de servidor propias; por ejemplo, <code>/panel/reportes/export</code> y <code>/panel/mis-datos/export</code>. Verifica permisos y filtros antes de ampliar la información exportada.</p>
+      <p>En caja, los movimientos de reservas y los ingresos excepcionales sirven para analizar la operación del local; anular un ingreso usa una acción específica. Los reportes agrupan información operativa y de auditoría con filtros por fecha y otras dimensiones. El módulo de clientes permite consultar su relación con el local y configurar avisos de cumpleaños. La visibilidad y el alcance de los datos se determinan por la sesión y el local activo.</p>
+    </section>
+
+    <section id="admin" class="doc-section"><div class="eyebrow">10 · Web</div><h2>Superadministración</h2>
+      <p>El panel <code>/admin</code> permite supervisar la plataforma. Las páginas y acciones comprueban acceso de superadministrador mediante las funciones de <code>lib/auth/dal.ts</code>; las operaciones de Supabase también deben aplicar sus permisos.</p>
+      <div class="table-wrap"><table><thead><tr><th>Ruta</th><th>Uso y código</th></tr></thead><tbody>
+        <tr><td><code>/admin</code></td><td>Indicadores generales. <code>features/admin-overview/</code>.</td></tr>
+        <tr><td><code>/admin/solicitudes</code></td><td>Revisión, aprobación, rechazo y trial. <code>features/admin-applications/</code>.</td></tr>
+        <tr><td><code>/admin/locales</code></td><td>Consulta de locales, detalle, publicación, configuración y medidas de moderación. <code>features/admin-locales/</code>.</td></tr>
+        <tr><td><code>/admin/propietarios</code></td><td>Consulta de propietarios y relación con locales y suscripciones. <code>features/admin-owners/</code>.</td></tr>
+        <tr><td><code>/admin/monitoreo</code></td><td>Consulta de auditoría administrativa con filtros; los indicadores usan límites de consulta definidos en el código. <code>features/admin-monitoring/</code>.</td></tr>
+        <tr><td><code>/admin/configuracion</code></td><td>Precios de suscripción, parámetros de plataforma y política de actualización Android. <code>features/admin-billing/</code> y <code>features/admin-platform/</code>.</td></tr>
+      </tbody></table></div><p>Los parámetros incluyen el adelanto mínimo, los tiempos de pago pendiente y checkout en línea, y palabras prohibidas. Aumentar el adelanto mínimo puede afectar a locales con valores inferiores; la interfaz presenta el impacto y solicita confirmación para aplicar el cambio.</p>
+      <h3>Revisión de solicitudes</h3><p>La lista permite abrir el detalle del local y del propietario. Desde allí se realizan decisiones como aprobar, rechazar u otorgar trial; cada acción valida la sesión y comunica el resultado de la función correspondiente. Una solicitud aprobada no equivale automáticamente a un local visible para jugadores: publicación, configuración y acceso comercial tienen condiciones propias.</p>
+      <h3>Moderación y monitoreo</h3><p>El detalle del local permite inspeccionar su configuración y aplicar o levantar medidas. Los tipos contemplados incluyen advertencia, pausa de reservas, suspensión temporal y retiro definitivo. Las medidas que bloquean la operación se consideran al resolver el acceso del propietario. Monitoreo consulta <code>auditoria_administrativa</code> y presenta filtros y cambios; sus indicadores usan límites de consulta definidos en el código.</p>
+      <h3>Precios y parámetros</h3><p>La configuración de plataforma muestra versiones de precio para suscripciones y permite publicar cambios. Es distinta del módulo de tarifas de canchas que administra cada dueño. Para revisar el efecto de una modificación, consulta <code>features/admin-billing/actions.ts</code>, <code>features/admin-platform/actions.ts</code> y las funciones de facturación.</p>
+    </section>
+
+    <section id="android" class="doc-section"><div class="eyebrow">11 · Web y móvil</div><h2>Actualización obligatoria de Android</h2>
+      <p>En <code>/admin/configuracion</code>, la tarjeta <strong>Actualizaciones obligatorias</strong> muestra la versión mínima activa y una build candidata. El flujo está limitado a Android; no debe interpretarse como un control equivalente para iOS.</p>
+      <ol><li>La build Android de producción registra una candidata mediante el flujo EAS y la Edge Function <code>register-android-build-candidate</code>.</li><li>Comprueba que esa versión ya esté disponible para los usuarios correspondientes en Google Play. Una build terminada o enviada no garantiza por sí sola que esté disponible.</li><li>En el panel, confirma la candidata mostrada y activa el bloqueo. La acción envía el código de versión y el identificador de build a <code>activar_version_candidata_android</code>; si la candidata cambió, se debe actualizar la página y revisar de nuevo.</li><li>La app consulta <code>obtener_version_minima_android</code> y, cuando el control está habilitado en esa build, compara la versión instalada con el mínimo. Una versión inferior presenta la pantalla de actualización.</li></ol>
+      <p>En una emergencia el superadministrador puede desactivar el bloqueo desde la misma tarjeta, previa confirmación. En el código móvil revisado, el control depende de <code>EXPO_PUBLIC_ANDROID_UPDATE_GATE</code>, Android y una build no de desarrollo; ante fallos de consulta permite continuar salvo que ya se hubiera determinado que debía actualizarse. Las versiones instaladas que no incluyen este mecanismo no pueden mostrar el bloqueo de forma retroactiva. La gestión detallada de builds y el comportamiento del gate corresponden a las futuras guías móvil y de Supabase.</p>
+      <p>Fuentes: <code>features/admin-platform/android-app-update-card.tsx</code>, <code>app-update-actions.ts</code> y, en el repositorio móvil, <code>features/app-update/app-update-gate.tsx</code>.</p>
+    </section>
+
+    <section id="integraciones" class="doc-section"><div class="eyebrow">12 · Desarrollo</div><h2>Integraciones</h2>
+      <h3>Supabase</h3><p><code>utils/supabase/server.ts</code> crea el cliente de servidor con cookies; <code>client.ts</code> crea el cliente del navegador; <code>proxy.ts</code> actualiza la sesión. La web consulta tablas y RPC, utiliza Storage para imágenes y comprobantes, y Realtime para refrescar vistas. La seguridad efectiva depende de los permisos y políticas del proyecto enlazado.</p>
+      <p>Los archivos de logo y galería usan los buckets <code>logos-locales</code> y <code>fotos-locales</code>. Los comprobantes se consultan mediante URL firmadas temporales en <code>comprobantes-pago</code>. No registres URLs firmadas ni información personal en logs o ejemplos.</p>
+      <h3>Mercado Pago</h3><p>Hay dos contextos relacionados: el cobro de la suscripción del propietario a Grassly y la conexión del local para pagos de reservas. La web inicia el checkout de suscripción con <code>mercadopago-billing-checkout</code> y gestiona cambios de sedes con las funciones <code>mercadopago-billing-change-seats</code> y <code>mercadopago-billing-cancel-seats</code>. La conexión del local utiliza <code>mercadopago-oauth-start</code>, <code>mercadopago-oauth-status</code> y <code>mercadopago-local-sandbox</code>.</p>
+      <p><a href="#mp-mapa">Ver las integraciones de Mercado Pago en detalle →</a></p>
+      <p>Los webhooks y la conciliación pertenecen al backend. Una redirección del navegador no demuestra por sí sola que un pago se haya confirmado. Verifica el estado autoritativo y las condiciones de habilitación del ambiente antes de diagnosticar. El texto del panel actual advierte que los pagos en línea de reservas aún no están habilitados en la app; vuelve a comprobar el estado real antes de afirmar lo contrario.</p>
+      <h3>Mapbox y Google</h3><p>Mapbox se usa en la configuración del local para seleccionar coordenadas y consultar una dirección. Google se utiliza como proveedor de inicio de sesión mediante Supabase Auth; la URL de retorno usa <code>/auth/callback</code>. Las URL permitidas y la configuración de proveedores deben corresponder al ambiente.</p>
+    </section>
+
+    <section id="mp-mapa" class="doc-section"><div class="eyebrow">Mercado Pago · 01 · Contexto</div><h2>Dos integraciones independientes</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Marketplace de reservas</th><th>Suscripciones de Grassly</th></tr></thead><tbody>
+<tr><td>Quién paga</td><td>El jugador paga el adelanto de una reserva.</td><td>El propietario paga el servicio mensual de Grassly.</td></tr>
+<tr><td>Quién recibe</td><td>La cuenta de Mercado Pago que vinculó el propietario como vendedor.</td><td>La cuenta recaudadora asociada a la aplicación de suscripciones de Grassly.</td></tr>
+<tr><td>Mecanismo</td><td>Checkout Pro, Split 1:1 y autorización OAuth de cada vendedor.</td><td>Suscripción mensual por <code>/preapproval</code> y checkout alojado por Mercado Pago.</td></tr>
+<tr><td>Credenciales</td><td>Aplicación Marketplace y tokens OAuth del vendedor.</td><td>Access token y firma de webhook de la aplicación de suscripciones.</td></tr>
+<tr><td>Notificación</td><td><code>mercadopago-reservation-webhook</code>.</td><td><code>mercadopago-billing-webhook</code>.</td></tr>
+</tbody></table></div>
+<p>El acceso comercial del dueño y la habilitación del cobro online del local son decisiones distintas. Una cuenta de vendedor conectada no sustituye la suscripción a Grassly. El control de acceso al panel considera, entre otros datos, el estado del local, la suscripción, la vigencia del acceso pagado y la moderación.</p>
+<div class="note">La cuenta conectada de Mercado Pago Developers listó el 12 de diciembre de 2026 las aplicaciones <code>grassly-prod-marketplace</code> y <code>Grassly Billing2</code>, además de aplicaciones de desarrollo. El listado no permite demostrar qué credenciales están guardadas en Supabase ni confirmar la configuración de webhooks. Verifica la correspondencia en los paneles autorizados antes de cambiar una cuenta.</div>
+</section>
+
+<section id="mp-configuracion" class="doc-section"><div class="eyebrow">Mercado Pago · 02 · Configuración</div><h2>URL para Mercado Pago Developers</h2>
+<p>Las siguientes direcciones corresponden al proyecto Supabase identificado en la revisión. En otro ambiente sustituye el origen por la URL de su propio proyecto y verifica que la función exista allí. Los endpoints son públicos por diseño para recibir redirecciones o notificaciones; sus validaciones están en el backend.</p>
+<div class="table-wrap"><table><thead><tr><th>Aplicación y campo</th><th>Valor o acción</th></tr></thead><tbody>
+<tr><td>Marketplace · Redirect URL de OAuth</td><td><code>https://wezvongujgnnwuxasdbz.supabase.co/functions/v1/mercadopago-oauth-callback</code></td></tr>
+<tr><td>Marketplace · webhook de pagos</td><td><code>https://wezvongujgnnwuxasdbz.supabase.co/functions/v1/mercadopago-reservation-webhook</code> · tópico <code>payment</code>.</td></tr>
+<tr><td>Suscripciones · webhook</td><td><code>https://wezvongujgnnwuxasdbz.supabase.co/functions/v1/mercadopago-billing-webhook</code> · <code>subscription_preapproval</code>, <code>subscription_authorized_payment</code> y <code>payment</code>.</td></tr>
+<tr><td>Suscripciones · retorno del checkout</td><td>El backend toma <code>MP_BILLING_RETURN_URL</code> y lo envía como <code>back_url</code>. La guía existente indica <code>https://canchas-web-admin.vercel.app/panel/suscripcion</code>; confirma el dominio real del ambiente.</td></tr>
+</tbody></table></div>
+<h3>Marketplace</h3><ol><li>En <a href="https://www.mercadopago.com.pe/developers/panel/app">Mercado Pago Developers · Tus integraciones</a>, selecciona o crea la aplicación de pagos online con Checkout Pro y modelo Marketplace.</li><li>Configura la Redirect URL de OAuth exactamente como aparece arriba. El flujo implementa <code>state</code> de un solo uso y PKCE <code>S256</code>; la guía anterior del proyecto indica habilitar PKCE y los permisos <code>read</code>, <code>write</code> y <code>offline_access</code>. Confirma los nombres y disponibilidad en la interfaz actual del proveedor.</li><li>En Webhooks de esa aplicación, configura el endpoint de reservas y el evento de pagos para el ambiente correspondiente. La preferencia de pago también incluye <code>notification_url</code>; Mercado Pago documenta que la URL enviada en una creación puede tener prioridad sobre la configuración de la aplicación.</li><li>En Supabase, configura las variables de Marketplace de la siguiente sección. Después cada dueño vincula su propia cuenta desde el panel.</li></ol>
+<h3>Suscripciones</h3><ol><li>Selecciona la aplicación separada de suscripciones y su cuenta recaudadora. Configura el webhook de suscripciones y los eventos indicados arriba.</li><li>Obtén el access token y la clave de firma del webhook para el ambiente seleccionado y configúralos como secretos de Billing en Supabase.</li><li>Configura <code>MP_BILLING_RETURN_URL</code> con una URL HTTPS válida del panel. En este flujo el código envía el retorno en la solicitud de creación del <code>preapproval</code>.</li></ol>
+<p><strong>OAuth de suscripciones:</strong> no se encontró en el código revisado un flujo OAuth que vincule la cuenta de cada dueño para pagar la mensualidad ni una Redirect URL de OAuth específica de Billing. El retorno del checkout y el webhook tienen funciones diferentes de una Redirect URL OAuth. Si el panel de Mercado Pago solicita un campo adicional para otra configuración, consulta al proveedor y valida su finalidad; no reutilices por defecto el callback del Marketplace.</p>
+<div class="note warning">Las URL son los destinos previstos por el código y la documentación del repositorio. No se pudo verificar la configuración actual de los webhooks ni los valores o ambiente de los secretos desde el listado consultado. La ausencia de notificaciones en el historial no demuestra que la configuración exista o falte.</div>
+</section>
+
+<section id="mp-secretos" class="doc-section"><div class="eyebrow">Mercado Pago · 03 · Configuración</div><h2>Secretos y variables</h2>
+<p>La siguiente tabla contiene nombres y propósito, nunca valores. Se comprobaron los nombres de variables <code>MP_*</code> presentes en Edge Function Secrets del proyecto el 12 de diciembre de 2026 y las lecturas de las funciones desplegadas. Su presencia no valida el valor, la aplicación asociada, el ambiente ni si la función está habilitada.</p>
+<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Destino y propósito</th></tr></thead><tbody>
+<tr><td><code>MP_CLIENT_ID</code></td><td>Identificador de la aplicación Marketplace; inicia OAuth y participa en la gestión de credenciales de vendedores.</td></tr>
+<tr><td><code>MP_CLIENT_SECRET</code></td><td>Secreto de la aplicación Marketplace; intercambio y renovación de tokens OAuth del vendedor.</td></tr>
+<tr><td><code>MP_WEBHOOK_SECRET</code></td><td>Firma para validar notificaciones de pagos de reservas.</td></tr>
+<tr><td><code>MP_RESERVATION_PAYMENTS_ENABLED</code></td><td>Interruptor global leído por el checkout de reservas; solo el texto <code>true</code> habilita ese punto de entrada.</td></tr>
+<tr><td><code>MP_BILLING_ACCESS_TOKEN</code></td><td>Token de la cuenta/aplicación recaudadora para preapprovals, cobros y conciliación de suscripciones.</td></tr>
+<tr><td><code>MP_BILLING_WEBHOOK_SECRET</code></td><td>Firma de notificaciones de la aplicación de suscripciones.</td></tr>
+<tr><td><code>MP_BILLING_RETURN_URL</code></td><td>URL HTTPS de retorno al panel tras el checkout de suscripción.</td></tr>
+<tr><td><code>MP_BILLING_RECONCILE_SECRET</code></td><td>Autoriza la función de conciliación Billing. Debe coincidir con el secreto correspondiente del cron en Vault.</td></tr>
+<tr><td><code>MP_BILLING_ENABLED</code></td><td>Interruptor leído por el checkout y los cambios de sedes; el código exige <code>true</code>.</td></tr>
+</tbody></table></div>
+<p>Las funciones también leen variables de plataforma <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> y <code>SUPABASE_SERVICE_ROLE_KEY</code>. Son distintas de las claves de la aplicación de Mercado Pago. Las funciones con service role tienen privilegios elevados: no coloques esa clave ni tokens de vendedor en la web, la app, los logs o archivos versionados.</p>
+<p>Los tokens OAuth del propietario se custodian en Supabase Vault; la tabla <code>mercadopago_vinculaciones</code> contiene metadatos y referencias a Vault, no es el lugar para copiar credenciales manualmente. En el cron de Billing se consulta <code>mp_billing_reconcile_cron_secret</code> de Vault; el cron de reservas utiliza <code>mp_reservation_reconcile_cron_secret</code>. Son secretos de Vault, no nombres adicionales verificados de Edge Function Secrets.</p>
+</section>
+
+<section id="mp-marketplace" class="doc-section"><div class="eyebrow">Mercado Pago · 04 · Reservas</div><h2>Vinculación y pago de una reserva</h2>
+<ol><li>El dueño entra a <strong>Configuración → Mercado Pago</strong> y solicita la conexión. La web llama a <code>mercadopago-oauth-start</code> con su sesión.</li><li>La función crea un intento asociado al dueño, genera <code>state</code> y PKCE y devuelve la URL de autorización. El dueño autoriza en Mercado Pago.</li><li><code>mercadopago-oauth-callback</code> consume el intento una sola vez, intercambia el código, valida que las credenciales correspondan a producción y solicita guardarlas en el backend. El panel consulta luego el estado con <code>mercadopago-oauth-status</code>.</li><li>Con una vinculación activa, el dueño puede habilitar el cobro online del local. La función de configuración conserva el nombre histórico <code>mercadopago-local-sandbox</code>; el nombre por sí solo no identifica el ambiente efectivo.</li><li>Al solicitar un pago, la app invoca <code>mercadopago-reservation-checkout</code>. El backend prepara el intento asociado a la reserva, obtiene el token del vendedor y crea la preferencia de Checkout Pro. El código envía <code>marketplace_fee: 0</code>.</li><li>El webhook firmado, la consulta de estado o la conciliación consultan la información de Mercado Pago y aplican el resultado mediante las funciones del backend. El retorno del navegador no confirma el pago por sí solo.</li></ol>
+<p>El checkout exige el interruptor global habilitado y valida que el usuario, la reserva y el local sean elegibles. La disponibilidad del método depende además de la vinculación y la configuración del local. Para el recorrido exacto de la app revisa su versión instalada; el texto de parámetros de la web puede quedarse desactualizado respecto al código móvil o al estado de producción.</p>
+<p>La guía existente del repositorio móvil indica que reembolsos y contracargos se registran en el intento, pero no revierten automáticamente la reserva ni la caja. Trata esto como una limitación que debe volver a comprobarse contra la implementación y el ambiente antes de operar; coordina la corrección de la reserva y verifica los movimientos correspondientes.</p>
+</section>
+
+<section id="mp-billing" class="doc-section"><div class="eyebrow">Mercado Pago · 05 · Suscripciones</div><h2>Suscripción del propietario</h2>
+<ol><li>El panel consulta la oferta mediante <code>billing_obtener_oferta_checkout</code> y presenta el precio base, las sedes incluidas y el costo de sedes adicionales.</li><li>Al continuar, <code>mercadopago-billing-checkout</code> valida la sesión, utiliza el correo del usuario autenticado y prepara un intento con una clave de idempotencia. El monto proviene de la oferta del backend.</li><li>La función crea en Mercado Pago un <code>preapproval</code> mensual en PEN, inicialmente <code>pending</code>, y entrega la URL de checkout para que el dueño complete el proceso.</li><li>El webhook verifica la firma, registra el evento y consulta el recurso real en Mercado Pago. El procesador aplica el contrato o el pago a través de RPC de Billing. Las notificaciones <code>payment</code> se relacionan con la factura de suscripción para evitar extender dos veces el mismo periodo.</li><li>El acceso se determina con el estado de facturación y la vigencia aplicable. Autorizar el medio de pago o regresar al panel no equivale por sí solo a confirmar un cobro aprobado.</li></ol>
+<h3>Cambios de sedes y gracia</h3><p>La interfaz invoca <code>mercadopago-billing-change-seats</code> para solicitar una modificación de sedes extra y <code>mercadopago-billing-cancel-seats</code> para cancelar un cambio pendiente. La guía de implementación indica que aumentos y reducciones se programan para la siguiente renovación y que el cupo adicional se concede después de confirmar el cobro del nuevo importe; valida las condiciones actuales de la función antes de cambiar este contrato. Si se reduce el cupo, debe cumplirse el límite de locales aplicable.</p>
+<p>La base registra suscripciones, facturas, eventos y cambios de sedes. El acceso contempla estados como activa, gracia y cancelada con periodo pagado vigente. El job de expiración de gracia y la conciliación intervienen cuando corresponde. No se debe inferir el acceso únicamente desde el estado de la pantalla o desde un webhook aislado.</p>
+<div class="note warning">Si un intento de creación queda ambiguo por una caída o respuesta incierta del proveedor, el código puede marcarlo para revisión y bloquear otro checkout. Comprueba el estado remoto y local antes de reintentar; crear otra suscripción sin conciliar puede duplicar compromisos de cobro.</div>
+</section>
+
+<section id="mp-funciones" class="doc-section"><div class="eyebrow">Mercado Pago · 06 · Backend compartido</div><h2>Mapa de Edge Functions</h2>
+<p>Estas funciones figuraban activas en Supabase al consultar el proyecto el 12 de diciembre de 2026. La tabla resume su responsabilidad; para cambios de seguridad o despliegue revisa el código desplegado, sus dependencias <code>_shared/</code>, configuración de JWT y permisos de las RPC.</p>
+<div class="table-wrap"><table><thead><tr><th>Función</th><th>Responsabilidad</th></tr></thead><tbody>
+<tr><td><code>mercadopago-oauth-start</code></td><td>Valida la sesión y prepara el enlace de autorización del vendedor con state y PKCE.</td></tr>
+<tr><td><code>mercadopago-oauth-callback</code></td><td>Recibe la redirección, consume el intento y guarda la vinculación segura.</td></tr>
+<tr><td><code>mercadopago-oauth-status</code></td><td>Devuelve el estado de la conexión del dueño y comprueba la credencial cuando corresponde.</td></tr>
+<tr><td><code>mercadopago-local-sandbox</code></td><td>Consulta o cambia la habilitación del cobro online para un local autorizado.</td></tr>
+<tr><td><code>mercadopago-reservation-checkout</code></td><td>Prepara la reserva y crea una preferencia de pago asociada al vendedor.</td></tr>
+<tr><td><code>mercadopago-reservation-webhook</code></td><td>Verifica la notificación de pago y procesa el resultado comprobado en el proveedor.</td></tr>
+<tr><td><code>mercadopago-reservation-payment-status</code></td><td>Consulta y reconcilia el estado de un intento de pago del cliente autorizado.</td></tr>
+<tr><td><code>mercadopago-reservation-cancel</code></td><td>Gestiona una solicitud de cancelación del checkout de reserva.</td></tr>
+<tr><td><code>mercadopago-reservation-switch-to-proof</code></td><td>Gestiona el cambio desde checkout a pago mediante comprobante, según el estado del intento.</td></tr>
+<tr><td><code>mercadopago-reservation-reconcile</code></td><td>Revisa intentos pendientes o vencidos mediante conciliación autorizada.</td></tr>
+<tr><td><code>mercadopago-billing-checkout</code></td><td>Prepara el intento y crea el preapproval de suscripción mensual.</td></tr>
+<tr><td><code>mercadopago-billing-webhook</code></td><td>Verifica la firma, registra el evento y procesa el recurso del proveedor.</td></tr>
+<tr><td><code>mercadopago-billing-reconcile</code></td><td>Reprocesa eventos y consulta cobros o cambios pendientes.</td></tr>
+<tr><td><code>mercadopago-billing-change-seats</code></td><td>Prepara y gestiona una modificación de sedes extra del contrato.</td></tr>
+<tr><td><code>mercadopago-billing-cancel-seats</code></td><td>Gestiona la cancelación de un cambio de sedes pendiente.</td></tr>
+<tr><td><code>mercadopago-test-preference</code> y <code>mercadopago-test-payment-status</code></td><td>El código revisado las mantiene como rutas retiradas; la guía previa indica respuesta 410. No confundir su presencia desplegada con una herramienta de pruebas habilitada.</td></tr>
+</tbody></table></div>
+<p>El callback OAuth, los webhooks y los conciliadores están desplegados sin la verificación JWT del gateway porque reciben solicitudes externas o de cron; esto no significa acceso libre para ejecutar operaciones: cada implementación debe validar su state, firma o clave de conciliación según corresponda. Las funciones destinadas a usuarios requieren sesión y verifican autorización. No cambies estas protecciones sin revisar el contrato completo.</p>
+</section>
+
+<section id="mp-cron" class="doc-section"><div class="eyebrow">Mercado Pago · 07 · Operación</div><h2>Webhooks y conciliación</h2>
+<p>Ambos webhooks validan su firma con secretos independientes y recuperan datos del proveedor antes de aplicar cambios. Billing registra eventos y conserva estados pendientes de conciliación. El procesador usa el identificador canónico de la factura para tratar notificaciones repetidas o de distintos tipos sin extender el periodo dos veces.</p>
+<div class="table-wrap"><table><thead><tr><th>Job observado</th><th>Frecuencia</th><th>Función</th></tr></thead><tbody>
+<tr><td><code>billing-conciliar-v1</code></td><td>Cada 15 minutos</td><td>Invoca el conciliador Billing con una clave obtenida desde Vault.</td></tr>
+<tr><td><code>billing-expirar-gracias-v1</code></td><td>Cada 15 minutos</td><td>Invoca <code>billing_expirar_gracias()</code>.</td></tr>
+<tr><td><code>mercadopago-conciliar-checkouts-vencidos-v1</code></td><td>Cada minuto</td><td>Invoca la conciliación de checkouts de reserva con una clave obtenida desde Vault.</td></tr>
+</tbody></table></div>
+<p>Estos jobs figuraban activos en la consulta de la fecha indicada. Activo no significa que la última ejecución haya sido exitosa. Para diagnosticar revisa el historial de cron, la entrega de la petición, logs de la función y el estado de los eventos. No publiques los valores obtenidos desde Vault.</p>
+</section>
+
+<section id="mp-cambio" class="doc-section"><div class="eyebrow">Mercado Pago · 08 · Operación</div><h2>Cambiar la cuenta o aplicación</h2>
+<p>Una sustitución de cuenta puede afectar suscripciones existentes, vendedores vinculados, notificaciones e intentos pendientes. La aplicación de Marketplace y la aplicación Billing deben identificarse y tratarse de forma independiente. La siguiente lista es una guía de evaluación; el impacto sobre contratos y tokens vigentes debe comprobarse con Mercado Pago antes de ejecutar la migración.</p>
+<ol><li>Identifica la cuenta titular, aplicación, ambiente, usuarios responsables, URLs y eventos actuales. Confirma qué aplicación corresponde a cada grupo de secretos sin divulgar sus valores.</li><li>Inventaría suscripciones, facturas, cambios de sedes, vinculaciones de vendedores e intentos pendientes. Define cómo se consultarán los recursos antiguos y cómo se manejarán webhooks tardíos; no supongas que un token de una cuenta nueva puede consultar o cobrar contratos de otra.</li><li>En un ambiente de prueba separado, configura las aplicaciones y URLs correctas. Para Marketplace, comprueba la Redirect URL exacta y el webhook de reservas. Para Billing, configura su webhook y el retorno HTTPS del panel.</li><li>Prepara los secretos nuevos en el almacén autorizado. Alinea cada <code>Client ID</code> con su <code>Client Secret</code> y cada firma con el webhook de la misma aplicación y ambiente. Si se rota el secreto de conciliación Billing, coordina el valor de Edge Functions con Vault y el cron correspondiente.</li><li>Valida con cuentas autorizadas: vinculación y renovación de vendedor, pago y notificación de reserva, alta y cobro de suscripción, eventos repetidos, reconciliación, cambios de sedes y errores. Confirma en qué casos los vendedores deben volver a autorizar la nueva aplicación.</li><li>Planifica el cambio, la supervisión y el retorno a la configuración anterior. Cambia las credenciales y activa la operación únicamente cuando la transición de contratos y pagos esté resuelta.</li></ol>
+<p>La rotación de un token de acceso, el cambio de aplicación y el cambio de titular son operaciones diferentes. No se debe sustituir una cuenta recaudadora con obligaciones pendientes sin un procedimiento específico para sus contratos. Conserva la trazabilidad y sigue el proceso aprobado por la organización y el proveedor.</p>
+</section>
+
+<section id="mp-diagnostico" class="doc-section"><div class="eyebrow">Mercado Pago · 09 · Operación</div><h2>Diagnóstico y pruebas</h2>
+<div class="table-wrap"><table><thead><tr><th>Síntoma</th><th>Revisión</th></tr></thead><tbody>
+<tr><td>No se inicia la vinculación</td><td>Sesión y rol; <code>MP_CLIENT_ID</code>; origen permitido de autorización; función <code>oauth-start</code>.</td></tr>
+<tr><td>OAuth vuelve con error o caducó</td><td>Coincidencia exacta de Redirect URL, aplicación y credenciales; state ya consumido o expirado; PKCE; ambiente y logs del callback sin exponer códigos.</td></tr>
+<tr><td>El local no ofrece pago online</td><td>Vinculación activa, habilitación del local, interruptor global, elegibilidad de la reserva y versión/configuración de la app.</td></tr>
+<tr><td>La reserva no cambia después del pago</td><td>Entrega y firma del webhook de reservas, intento, referencia, consulta de estado y conciliación; revisar con identificadores autorizados.</td></tr>
+<tr><td>El dueño terminó el checkout pero no tiene acceso</td><td>Estado de preapproval y cobro real, factura, eventos de Billing, conciliación, gracia y estado del local. El retorno de checkout no es confirmación.</td></tr>
+<tr><td>Webhook rechazado</td><td>Aplicación correcta, ambiente, endpoint, tópico y firma correspondiente. Los secretos de Marketplace y Billing no son intercambiables.</td></tr>
+</tbody></table></div>
+<p>La consulta de historial de notificaciones de Mercado Pago no devolvió eventos para las dos aplicaciones listadas durante esta revisión. Esa respuesta es ambigua: por sí sola no confirma ausencia de configuración ni entrega exitosa. Comprueba directamente la configuración y el historial del ambiente antes de actuar.</p>
+<p>Utiliza datos y cuentas de prueba donde el flujo lo permita. El código revisado del Marketplace de reservas está orientado a producción y deshabilita las antiguas funciones de prueba; un cobro real requiere autorización operativa y una verificación posterior. No incluyas en tickets números de tarjeta, tokens, datos personales o cargas completas de webhooks.</p>
+</section>
+
+<section id="mp-fuentes" class="doc-section"><div class="eyebrow">Mercado Pago · 10 · Referencias</div><h2>Fuentes y alcance</h2>
+<ul><li>Código web: <code>features/billing/</code>, <code>features/local-settings/mercadopago-connection-card.tsx</code>, <code>features/admin-billing/</code> y <code>lib/auth/</code>.</li><li>Repositorio móvil/backend: <code>supabase/functions/mercadopago-*/</code>, <code>supabase/functions/_shared/</code>, migraciones y guías <code>MERCADO_PAGO_BILLING_CONFIGURACION.md</code> y <code>MERCADO_PAGO_MARKETPLACE_PRUEBA.md</code>. Las guías históricas pueden contener nombres o estados de ambientes anteriores.</li><li><a href="https://www.mercadopago.com.pe/developers/es/docs/split-payments/split-1-1/integration-configuration/create-configuration">Mercado Pago: configurar Split de Pagos 1:1 y OAuth</a>.</li><li><a href="https://www.mercadopago.com.pe/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks">Mercado Pago: notificaciones y firma de Webhooks</a> y <a href="https://www.mercadopago.com.pe/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/additional-info">eventos de suscripciones</a>.</li><li><a href="https://supabase.com/docs/guides/functions/secrets">Supabase: secretos de Edge Functions</a>.</li></ul>
+<p>Consulta realizada el 12 de diciembre de 2026. El listado remoto confirmó nombres de Edge Functions y secretos; no se recuperaron valores de credenciales ni se modificaron servicios, webhooks o datos. Los ajustes del panel de Mercado Pago y la asociación real de cada credencial con una aplicación permanecen por confirmar con acceso administrativo.</p>
+</section>
+
+    <section id="referencia" class="doc-section"><div class="eyebrow">13 · Desarrollo</div><h2>Referencia rápida</h2>
+      <div class="table-wrap"><table><thead><tr><th>Necesidad</th><th>Comienza por</th><th>Contrato principal</th></tr></thead><tbody>
+        <tr><td>Solicitud y aprobación</td><td><code>features/owner-onboarding/</code>, <code>features/admin-applications/</code></td><td><code>registrar_solicitud_propietario</code>, <code>aprobar_solicitud_local</code>, <code>rechazar_solicitud_local</code></td></tr>
+        <tr><td>Canchas</td><td><code>features/courts/</code></td><td><code>guardar_cancha_local</code>, <code>cambiar_estado_cancha_local</code></td></tr>
+        <tr><td>Datos, horarios y fotos</td><td><code>features/local-settings/</code></td><td><code>actualizar_datos_generales_local</code>, <code>reemplazar_horarios_local</code>, funciones de registro de fotos</td></tr>
+        <tr><td>Tarifas</td><td><code>features/pricing/</code></td><td><code>obtener_reglas_tarifarias_dueno</code>, <code>guardar_regla_tarifaria</code></td></tr>
+        <tr><td>Reserva y validación</td><td><code>features/agenda/</code></td><td><code>obtener_reservas_agenda_dueno</code>, <code>confirmar_reserva</code>, <code>rechazar_reserva_pendiente_validacion</code></td></tr>
+        <tr><td>Suscripción y sedes</td><td><code>features/billing/</code>, <code>features/sedes/</code></td><td><code>billing_obtener_oferta_checkout</code>, <code>billing_obtener_resumen_sedes</code>, <code>crear_sede_adicional</code></td></tr>
+        <tr><td>Configuración global</td><td><code>features/admin-platform/</code></td><td><code>obtener_parametros_plataforma</code>, <code>actualizar_parametro_plataforma</code></td></tr>
+      </tbody></table></div><p>Los nombres anteriores son puntos de entrada identificados en la web, no un catálogo completo de la base de datos. Consulta las firmas y permisos efectivos del ambiente antes de modificarlos. Regenera el contrato TypeScript con el proceso acordado por el proyecto cuando el esquema cambie y revisa el resultado.</p>
+    </section>
+
+    <section id="despliegue" class="doc-section"><div class="eyebrow">14 · Operación</div><h2>Despliegue y entrega</h2>
+      <p>La aplicación se despliega en Vercel. El repositorio proporciona <code>npm run build</code> para la compilación de producción y <code>npm start</code> para iniciar el resultado. Las variables de cada ambiente se administran en el proveedor; confirma su disponibilidad para el entorno de preview o producción correspondiente.</p>
+      <ol><li>Revisa cambios, pruebas y dependencias; ejecuta las comprobaciones aplicables.</li><li>Confirma que las URL, variables y servicios externos apunten al ambiente previsto.</li><li>Revisa el resultado del build y los logs del despliegue en Vercel.</li><li>Después del despliegue, comprueba la landing, ingreso, redirección por rol y las operaciones relevantes usando cuentas y datos autorizados. Para pagos, usa el ambiente de prueba apropiado.</li><li>Si la entrega requiere cambios de backend, coordina el orden y verifica compatibilidad con la app instalada antes de activarlos.</li></ol>
+      <p>La configuración de imágenes está en <code>next.config.ts</code>, con rutas locales y calidades permitidas. Si una imagen versionada falla, revisa que su ruta y parámetros coincidan con <code>localPatterns</code>. La versión de Node y el proceso exacto de publicación de cada ambiente deben confirmarse en la configuración del proyecto de Vercel.</p>
+      <div class="note warning">Esta documentación no está protegida por autenticación propia. Si se publica el portal, limita el acceso y revisa que no contenga credenciales, datos de clientes ni información interna que no deba exponerse.</div>
+    </section>
+
+    <section id="incidencias" class="doc-section"><div class="eyebrow">15 · Operación</div><h2>Incidencias y mantenimiento</h2>
+      <div class="table-wrap"><table><thead><tr><th>Síntoma</th><th>Qué revisar primero</th></tr></thead><tbody>
+        <tr><td>No inicia sesión o vuelve al ingreso</td><td>Ambiente Supabase, proveedor y URL de retorno, cookies, claims y <code>proxy.ts</code>. Revisa errores sin registrar tokens.</td></tr>
+        <tr><td>El dueño no puede operar o publicar</td><td>Rol, local activo, estado del local, suscripción, moderación y checklist de publicación.</td></tr>
+        <tr><td>El turno o precio cambió durante la reserva</td><td>Vuelve a consultar disponibilidad y cotización del backend; considera cambios concurrentes y vencimientos.</td></tr>
+        <tr><td>Falla un cobro o la suscripción no cambia</td><td>Identifica ambiente y operación, luego revisa estado, logs de Edge Functions y conciliación. Evita repetir pagos sin comprobar el intento anterior.</td></tr>
+        <tr><td>Falla el build</td><td>Lee el primer error de compilación o TypeScript, revisa <code>next.config.ts</code>, variables, versiones y logs del ambiente.</td></tr>
+        <tr><td>Falla una imagen o comprobante</td><td>Comprueba bucket, ruta, permisos, vencimiento de URL firmada y reglas de imágenes, según el caso.</td></tr>
+      </tbody></table></div>
+      <h3>Reglas de mantenimiento</h3><ul><li>Actualiza la sección afectada en el mismo cambio que modifica el comportamiento.</li><li>Documenta las decisiones relevantes con contexto y consecuencias; distingue lo observado de lo pendiente de verificar.</li><li>Incluye rutas de código y ejemplos ficticios. No copies datos reales, tokens ni secretos.</li><li>Antes de editar una migración o función compartida, consulta el historial canónico y el estado del ambiente: el código móvil y la web dependen del mismo backend.</li><li>Registra responsable, acceso, proveedor y procedimiento de recuperación en un inventario interno controlado por el equipo.</li></ul>
+    </section>
+
+    <section id="futuro" class="doc-section"><div class="eyebrow">16 · Continuidad</div><h2>Documentaciones relacionadas</h2>
+      <div class="cards"><div class="card"><strong>App móvil</strong><p>Expo, navegación, búsqueda, mapa, disponibilidad, reservas, pagos, notificaciones y publicación de builds.</p><a href="mobile.html">Abrir documentación móvil</a></div><div class="card"><strong>Supabase</strong><p>Esquema, políticas, RPC, triggers, Storage, Edge Functions, migraciones, tareas y configuración de secretos.</p><a href="supabase.html">Abrir documentación de Supabase</a></div></div>
+      <p>Las tres guías se complementan: esta documenta la web; la guía móvil explica la experiencia y el código de la app; y la de Supabase describe el backend compartido. Las tres están incluidas en esta carpeta para poder consultarlas desde un solo clon del repositorio web.</p>
+    </section>
+    <footer>Grassly · Documentación técnica web · Revisión inicial del código <code>7e42ce1</code> · 12 de diciembre de 2026</footer>
+  </main>
+</div>
+</body>
+</html>

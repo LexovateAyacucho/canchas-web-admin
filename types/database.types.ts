@@ -2321,6 +2321,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      actualizar_fin_trial_local: {
+        Args: { p_local_id: string; p_fecha_fin: string; p_fecha_fin_anterior: string }
+        Returns: string
+      }
       cotizar_ampliacion_hora_reserva_dueno: {
         Args: { p_reserva_id: string }
         Returns: { fin_anterior: string; fin_nuevo: string; monto_adicional: number; total_nuevo: number; saldo_nuevo: number }[]

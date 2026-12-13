@@ -106,7 +106,7 @@ function GrantTrial({ localId }: { localId: string }) {
           <DialogTitle>Habilitar periodo de prueba</DialogTitle>
           <DialogDescription>
             El propietario obtendrá acceso al panel. El local comenzará sin publicar
-            hasta completar su configuración y decidir publicarlo.
+            hasta completar su configuración y decidir publicarlo. El día de hoy cuenta como el primer día de prueba.
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-5">

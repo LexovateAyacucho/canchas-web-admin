@@ -13,6 +13,7 @@ import {
   localPublicationSchema,
   localRejectionSchema,
   localTrialSchema,
+  localTrialEndSchema,
 } from './schema'
 import type { AdminLocalActionState } from './types'
 
@@ -147,6 +148,37 @@ export async function reactivateLocalTrialAction(
 
   revalidateLocal(validation.data.localId)
   return { success: true, message: adminLocalMessages.reactivatedWithTrial }
+}
+
+export async function updateLocalTrialEndAction(
+  _state: AdminLocalActionState,
+  formData: FormData,
+): Promise<AdminLocalActionState> {
+  const authorizationError = await authorizeAdmin()
+  if (authorizationError) return authorizationError
+
+  const validation = localTrialEndSchema.safeParse({
+    localId: formData.get('localId'),
+    endsAt: formData.get('endsAt'),
+    previousEndsAt: formData.get('previousEndsAt'),
+  })
+  if (!validation.success) return validationFailure(validation.error)
+
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('actualizar_fin_trial_local', {
+    p_local_id: validation.data.localId,
+    p_fecha_fin: validation.data.endsAt,
+    p_fecha_fin_anterior: validation.data.previousEndsAt,
+  })
+  if (error) {
+    console.error('[admin-locales:trial-end]', { code: error.code })
+    if (error.code === '40001') return { success: false, message: 'La fecha cambió. Actualiza la página antes de intentarlo otra vez.' }
+    if (error.code === '22023') return { success: false, message: 'Elige una fecha desde hoy hasta dentro de 90 días.' }
+    return { success: false, message: translateAdminLocalError(error) }
+  }
+  revalidateLocal(validation.data.localId)
+  revalidatePath('/panel/suscripcion')
+  return { success: true, message: adminLocalMessages.trialUpdated }
 }
 
 export async function applyLocalModerationAction(

@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { notify } from '@/lib/notifications/notify'
+import { formatTrialDate } from '@/features/billing/trial'
 import {
   approveLocalForPaymentAction,
   applyLocalModerationAction,
@@ -37,6 +38,7 @@ import {
   liftLocalModerationAction,
   reactivateLocalTrialAction,
   rejectLocalAction,
+  updateLocalTrialEndAction,
 } from './actions'
 import { adminLocalMessages } from './messages'
 import {
@@ -150,7 +152,7 @@ function GrantTrial({ localId }: { localId: string }) {
           <DialogTitle>Habilitar periodo de prueba</DialogTitle>
           <DialogDescription>
             El propietario obtendrá acceso al panel. El local comenzará sin publicar hasta completar
-            su configuración.
+            su configuración. El día de hoy cuenta como el primer día de prueba.
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-5">
@@ -202,7 +204,7 @@ function ReactivateTrial({ localId }: { localId: string }) {
           <DialogTitle>Otorgar acceso de prueba</DialogTitle>
           <DialogDescription>
             Otorga acceso temporal a un local de prueba, heredado o que recibe una cortesía comercial.
-            No levanta una medida administrativa activa ni modifica su suscripción actual.
+            No levanta una medida administrativa activa ni modifica su suscripción actual. El día de hoy cuenta como el primer día de prueba.
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-5">
@@ -231,6 +233,38 @@ function ReactivateTrial({ localId }: { localId: string }) {
               Otorgar acceso
             </Button>
           </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EditTrial({ localId, endsAt, today }: { localId: string; endsAt: string; today: string }) {
+  const [state, action, pending] = useActionState(updateLocalTrialEndAction, initialAdminLocalActionState)
+  useActionFeedback(state)
+  const maxDate = new Date(Date.parse(`${today}T12:00:00Z`) + 90 * 86_400_000).toISOString().slice(0, 10)
+  const initialDate = endsAt >= today && endsAt <= maxDate ? endsAt : today
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild><Button variant="secondary"><HugeiconsIcon icon={Clock01Icon} strokeWidth={2} />Editar periodo de prueba</Button></DialogTrigger>
+      <DialogContent className="theme-admin">
+        <DialogHeader>
+          <DialogTitle>Editar fin del periodo de prueba</DialogTitle>
+          <DialogDescription>El acceso dura hasta el final del día elegido en horario de Lima. El cambio no modifica la suscripción ni levanta medidas administrativas.</DialogDescription>
+        </DialogHeader>
+        <form action={action} className="space-y-5">
+          <input type="hidden" name="localId" value={localId} />
+          <input type="hidden" name="previousEndsAt" value={endsAt} />
+          <p className="text-sm text-muted-foreground">Fecha actual: <strong className="text-foreground">{formatTrialDate(endsAt)}</strong></p>
+          <Field data-invalid={Boolean(state.fieldErrors?.endsAt?.length)}>
+            <FieldLabel htmlFor="trial-end-date">Nueva fecha de finalización</FieldLabel>
+            <Input id="trial-end-date" name="endsAt" type="date" min={today} max={maxDate} defaultValue={initialDate} required aria-invalid={Boolean(state.fieldErrors?.endsAt?.length)} />
+            <FieldError errors={state.fieldErrors?.endsAt?.map((message) => ({ message }))} />
+            <p className="text-xs text-muted-foreground">Selecciona desde hoy hasta dentro de 90 días.</p>
+          </Field>
+          <DecisionError state={state} />
+          <DialogFooter><DialogClose asChild><Button type="button" variant="ghost">Cancelar</Button></DialogClose><Button type="submit" disabled={pending}>{pending && <Spinner />}Guardar fecha</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -432,11 +466,15 @@ export function LocalModerationPanel({
   state,
   published,
   checklistReady,
+  trialEndsAt,
+  today,
 }: {
   localId: string
   state: AdminLocalState
   published: boolean
   checklistReady: boolean
+  trialEndsAt: string | null
+  today: string
 }) {
   const canDecide = state === 'pendiente_aprobacion' || state === 'aprobado_pendiente_pago'
   const canPublish = published || OPERATIONAL_STATES.includes(state)
@@ -449,7 +487,7 @@ export function LocalModerationPanel({
       {canPublish ? <PublicationToggle localId={localId} published={published} ready={checklistReady} /> : null}
       {state === 'pendiente_aprobacion' ? <ApproveForPayment localId={localId} /> : null}
       {canDecide ? <GrantTrial localId={localId} /> : null}
-      {canReactivate ? <ReactivateTrial localId={localId} /> : null}
+      {state === 'trial' && trialEndsAt ? <EditTrial localId={localId} endsAt={trialEndsAt} today={today} /> : canReactivate ? <ReactivateTrial localId={localId} /> : null}
       {canDecide ? <RejectLocal localId={localId} /> : null}
     </div>
   )

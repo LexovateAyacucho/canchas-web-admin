@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SubscriptionCheckoutCard } from '@/features/billing/subscription-checkout-card'
 import { SubscriptionSeatsCard } from '@/features/billing/subscription-seats-card'
 import { getBillingCheckoutOffer, getBillingOverview, getBillingPlan } from '@/features/billing/queries'
+import { formatTrialDate, trialDaysRemaining, trialPeriods } from '@/features/billing/trial'
 import { canOperateLocal, isSubscribableLocalState } from '@/lib/auth/access'
 import { requireOwner } from '@/lib/auth/dal'
 
@@ -33,6 +34,10 @@ function date(value: string | null) {
 export default async function SubscriptionPage() {
   const context = await requireOwner()
   const { subscription, invoices } = await getBillingOverview()
+  const trials = trialPeriods(context.locals)
+  const hasPaidAccess = context.subscription?.acceso_pagado_vigente === true
+  const expiredTrials = trials.expired.filter((local) => local.estado === 'trial' || !hasPaidAccess)
+  const subscriptionPending = !subscription || ['pendiente_alta', 'trial'].includes(subscription.estado_facturacion)
   const canStart = (!subscription || subscription.estado_facturacion === 'pendiente_alta')
     ? context.locals.some((local) => isSubscribableLocalState(local.estado) && !canOperateLocal(local, subscription))
     : subscription.estado_facturacion === 'cancelada' && !context.subscription?.acceso_pagado_vigente
@@ -48,7 +53,35 @@ export default async function SubscriptionPage() {
         <p className="mt-2 text-sm text-muted-foreground">Consulta el estado de tu suscripción, las sedes contratadas y tus cobros.</p>
       </div>
 
-      {subscription ? (
+      {trials.active.length > 0 ? (
+        <Card className="border-primary/35 bg-primary/5">
+          <CardHeader className="gap-2"><Badge variant="success">Periodo de prueba</Badge><CardTitle>Tu acceso de prueba está activo</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {trials.active.map((local) => {
+              const days = trialDaysRemaining(local.fecha_fin_trial!)
+              return <p key={local.id}><strong>{local.nombre}</strong>: acceso hasta el <strong>{formatTrialDate(local.fecha_fin_trial!)}</strong>, inclusive. {days === 1 ? 'Último día de prueba.' : `Quedan ${days} días de prueba.`}</p>
+            })}
+            <p className="text-muted-foreground">{hasPaidAccess
+              ? 'Tu cuenta también cuenta con acceso por suscripción. El periodo de prueba se administra por local.'
+              : 'El periodo de prueba no es una suscripción. Al finalizar, necesitarás una suscripción vigente para mantener el acceso al local.'}</p>
+          </CardContent>
+        </Card>
+      ) : null}
+      {expiredTrials.length > 0 ? (
+        <Alert variant="destructive"><AlertTitle>Periodo de prueba finalizado</AlertTitle><AlertDescription>{expiredTrials.map((local) => local.nombre).join(', ')}: el acceso de prueba ya venció. {hasPaidAccess ? 'Revisa que tu plan tenga cupo para estos locales.' : 'Activa una suscripción para recuperar el acceso.'}</AlertDescription></Alert>
+      ) : null}
+
+      {subscription && subscriptionPending ? (
+        <Card>
+          <CardHeader><CardTitle>Suscripción de Grassly</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <Badge variant="neutral">Pendiente de activación</Badge>
+            <p className="text-muted-foreground">{subscription.mercadopago_preapproval_id
+              ? 'Se inició el proceso de suscripción. El acceso de pago se habilita cuando se confirma el cobro.'
+              : 'Aún no tienes una suscripción activa.'}</p>
+          </CardContent>
+        </Card>
+      ) : subscription ? (
         <Card>
           <CardHeader><CardTitle>Suscripción de Grassly</CardTitle></CardHeader>
           <CardContent className="space-y-5">
@@ -65,7 +98,7 @@ export default async function SubscriptionPage() {
             {subscription.estado_facturacion === 'en_gracia' ? (
               <Alert variant="destructive"><AlertTitle>Regulariza tu pago</AlertTitle><AlertDescription>El acceso permanecerá disponible hasta el {date(subscription.gracia_hasta)}. Revisa tu medio de pago en Mercado Pago.</AlertDescription></Alert>
             ) : null}
-            {plan?.sedes_extra_pendientes !== null ? (
+            {plan && plan.sedes_extra_pendientes !== null ? (
               <Alert><AlertTitle>Cambio de sedes programado</AlertTitle><AlertDescription>Tienes un cambio de sedes programado para la próxima renovación. Los detalles están en la sección «Sedes del plan».</AlertDescription></Alert>
             ) : null}
             {subscription.mercadopago_preapproval_id ? (
@@ -76,7 +109,7 @@ export default async function SubscriptionPage() {
       ) : null}
 
       {canStart && offer ? <SubscriptionCheckoutCard offer={offer} /> : null}
-      {plan && subscription ? <SubscriptionSeatsCard plan={plan} subscription={subscription} /> : null}
+      {plan && subscription && !subscriptionPending ? <SubscriptionSeatsCard plan={plan} subscription={subscription} /> : null}
       {canStart && !offer ? (
         <Alert><AlertTitle>Plan pendiente de configuración</AlertTitle><AlertDescription>Grassly aún no publicó una versión de precio vigente.</AlertDescription></Alert>
       ) : null}

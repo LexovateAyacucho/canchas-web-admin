@@ -12,6 +12,16 @@ export const localTrialSchema = localIdSchema.extend({
     .max(90, 'El trial no puede superar los 90 días.'),
 })
 
+const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica una fecha válida.').refine((value) => {
+  const parsed = new Date(`${value}T12:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}, 'Indica una fecha válida.')
+
+export const localTrialEndSchema = localIdSchema.extend({
+  endsAt: calendarDate,
+  previousEndsAt: calendarDate,
+})
+
 export const localRejectionSchema = localIdSchema.extend({
   reason: z
     .string({ error: 'Escribe el motivo de la observación.' })

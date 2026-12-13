@@ -13,6 +13,7 @@ import { SetBreadcrumb } from '@/components/dashboard/set-breadcrumb'
 import { getAdminLocalAudit, getAdminLocalDetail } from '@/features/admin-locales/queries'
 import { OwnerCard } from '@/features/admin-owners/owner-card'
 import { getAdminOwnerCard } from '@/features/admin-owners/queries'
+import { formatTrialDate, limaDate } from '@/features/billing/trial'
 import type { AdminLocalReview } from '@/features/admin-locales/types'
 
 const reviewStateLabels: Record<string, { label: string; variant: 'warning' | 'success' | 'destructive' }> = {
@@ -91,6 +92,7 @@ const auditActionLabels: Record<string, string> = {
   solicitud_local_aprobada: 'Solicitud aprobada para pago',
   solicitud_local_rechazada: 'Solicitud observada',
   trial_local_otorgado: 'Periodo de prueba otorgado',
+  trial_local_actualizado: 'Periodo de prueba actualizado',
   local_publicado: 'Local publicado en la app',
   local_despublicado: 'Local retirado del catálogo',
   moderacion_aplicada: 'Medida administrativa aplicada',
@@ -140,12 +142,15 @@ export default async function AdminLocalDetailPage({
             {local.name}
           </h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">{local.address}</p>
+          {local.state === 'trial' && local.trialEndsAt ? <p className="mt-2 text-sm text-muted-foreground">Periodo de prueba hasta el <strong className="text-foreground">{formatTrialDate(local.trialEndsAt)}</strong>, inclusive.</p> : null}
           <div className="mt-5">
             <LocalModerationPanel
               localId={local.id}
               state={local.state}
               published={local.published}
               checklistReady={local.checklist?.ready ?? false}
+              trialEndsAt={local.trialEndsAt}
+              today={limaDate()}
             />
           </div>
         </div>

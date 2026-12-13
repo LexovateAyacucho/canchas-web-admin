@@ -11,6 +11,7 @@ const ACTION_LABELS: Record<string, string> = {
   local_estado_actualizado: 'Estado del local actualizado',
   solicitud_propietario_registrada: 'Solicitud de propietario registrada',
   trial_local_otorgado: 'Trial de local otorgado',
+  trial_local_actualizado: 'Periodo de prueba actualizado',
   parametro_plataforma_actualizado: 'Parámetro de plataforma actualizado',
   perfil_rol_actualizado: 'Rol de perfil actualizado',
   propietario_rol_actualizado: 'Rol de propietario actualizado',

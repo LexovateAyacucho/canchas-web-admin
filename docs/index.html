@@ -30,6 +30,7 @@
       <a href="#android" data-search-item="android actualización obligatoria versión eas google play">Actualización Android</a>
       <h2>Desarrollo y operación</h2>
       <a href="#integraciones" data-search-item="integraciones supabase mapbox mercado pago realtime storage">Integraciones</a>
+      <a href="#cuentas-servicios" data-search-item="cuentas servicios lexovate github vercel google cloud mapbox expo acceso">Cuentas y servicios</a>
       <h2>Mercado Pago</h2>
       <a href="#mp-mapa" data-search-item="mercado pago dos integraciones marketplace suscripción">Dos integraciones</a>
       <a href="#mp-configuracion" data-search-item="mercado pago url oauth webhooks redirect configuración developers">URL y aplicaciones</a>
@@ -55,6 +56,19 @@
       <div class="cards"><div class="card"><strong>Web</strong><p>Página pública y paneles para propietarios y superadministradores.</p></div><div class="card"><strong>App móvil</strong><p>Búsqueda, disponibilidad y reservas para jugadores. <a href="mobile.html">Consultar la guía móvil</a>.</p></div><div class="card"><strong>Supabase</strong><p>Autenticación, datos, funciones, archivos y servicios compartidos. <a href="supabase.html">Consultar la guía de Supabase</a>.</p></div></div>
       <p>La base de datos valida las reglas sensibles de negocio, como disponibilidad, precio, permisos y transición de estados. La web presenta información, valida formularios y solicita operaciones autorizadas; una validación visual no sustituye la validación en el servidor o la base de datos.</p>
       <div class="note">Esta guía describe el código web revisado en la revisión <code>7e42ce1</code>. No es un inventario completo del estado de producción; verifica el entorno activo y sus versiones antes de operar.</div>
+    </section>
+
+
+    <section id="cuentas-servicios" class="doc-section"><div class="eyebrow">Desarrollo y operación</div><h2>Cuentas y servicios externos</h2>
+      <p>Los repositorios y servicios siguientes se administran desde Lexovate. Las cuentas y permisos de cada proveedor son independientes: tener acceso a GitHub no concede acceso automático a Vercel, Google Cloud, Mapbox o Expo.</p>
+      <div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Cuenta y uso</th></tr></thead><tbody>
+        <tr><td><a href="https://github.com/LexovateAyacucho">GitHub · Lexovate</a></td><td>Los proyectos web y móvil están en la cuenta de Lexovate. La web está en <a href="https://github.com/LexovateAyacucho/canchas-web-admin">LexovateAyacucho/canchas-web-admin</a>; el repositorio móvil se consulta desde la cuenta de la empresa.</td></tr>
+        <tr><td><a href="https://vercel.com/dashboard">Vercel</a></td><td>El proyecto web desplegado pertenece a la cuenta de Vercel de Lexovate. Allí se revisan despliegues, dominio, variables de entorno y la conexión con GitHub. Sitio: <a href="https://canchas-web-admin.vercel.app/">canchas-web-admin.vercel.app</a>.</td></tr>
+        <tr><td><a href="https://console.cloud.google.com/">Google Cloud</a></td><td>El proyecto que configura las credenciales de Google para el inicio de sesión se creó en la cuenta <code>lexovateayacucho@gmail.com</code>. En la consola se revisan los clientes OAuth y la configuración de consentimiento y credenciales.</td></tr>
+        <tr><td><a href="https://account.mapbox.com/">Mapbox</a></td><td>Ingresar al panel con <code>lexovateayacucho@gmail.com</code> para administrar los tokens utilizados por los mapas y servicios de ubicación.</td></tr>
+        <tr><td><a href="https://expo.dev/">Expo / EAS</a></td><td>Ingresar con <code>lexovateayacucho@gmail.com</code> y la contraseña compartida por otro medio. El panel permite consultar el proyecto móvil, sus builds, variables y configuración de EAS.</td></tr>
+      </tbody></table></div>
+      <div class="note">Solicita las credenciales y los permisos por el canal seguro del equipo. No incluyas contraseñas, tokens, claves privadas ni valores de secretos en el repositorio. La cuenta de Supabase y las cuentas de Mercado Pago se verifican por separado en sus respectivos paneles.</div>
     </section>
 
     <section id="inicio" class="doc-section"><div class="eyebrow">02 · Comenzar</div><h2>Entorno local</h2>

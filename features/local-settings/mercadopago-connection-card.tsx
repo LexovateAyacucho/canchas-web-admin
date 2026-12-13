@@ -1,6 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Image from 'next/image'
+import { Alert02Icon, CheckmarkCircle01Icon, RefreshIcon, Store01Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
@@ -10,6 +13,8 @@ type ConnectionStatus = {
   ambiente: 'produccion'
   estado: 'sin_vincular' | 'activa' | 'requiere_reconexion' | 'desconectada'
   vendedor_mp_id: string | null
+  vinculada_at?: string | null
+  cuenta?: { nombre: string | null; apodo: string | null; email: string | null } | null
 }
 
 type LocalPaymentsStatus = {
@@ -45,6 +50,7 @@ export function MercadoPagoConnectionCard({ localId }: { localId: string }) {
       if (error || !data) throw error ?? new Error('local-payments')
       setLocalPaymentsEnabled(data.habilitado)
     } catch (error) {
+      setLocalPaymentsEnabled(null)
       setErrorMessage(await responseMessage(error) ?? 'No pudimos consultar el cobro online de este local.')
     } finally {
       setCheckingLocalPayments(false)
@@ -61,6 +67,8 @@ export function MercadoPagoConnectionCard({ localId }: { localId: string }) {
       if (data.estado === 'activa') {
         setWaiting(false)
         void refreshLocalPayments()
+      } else {
+        setLocalPaymentsEnabled(null)
       }
       setErrorMessage(null)
     } catch (error) {
@@ -81,6 +89,11 @@ export function MercadoPagoConnectionCard({ localId }: { localId: string }) {
   }, [refreshStatus])
 
   const connected = status?.estado === 'activa'
+  const accountName = status?.cuenta?.nombre || status?.cuenta?.apodo || null
+  const linkedDate = status?.vinculada_at && !Number.isNaN(Date.parse(status.vinculada_at))
+    ? new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' }).format(new Date(status.vinculada_at))
+    : null
+  const needsReconnect = status?.estado === 'requiere_reconexion' || status?.estado === 'desconectada'
 
   async function connect() {
     const popup = window.open('about:blank', '_blank')
@@ -125,45 +138,77 @@ export function MercadoPagoConnectionCard({ localId }: { localId: string }) {
   }
 
   return (
-    <Card id="mercado-pago" className="scroll-mt-24">
-      <CardHeader>
-        <CardTitle>Mercado Pago · cobros online</CardTitle>
-        <CardDescription>Conecta la cuenta real del local para recibir el adelanto de las reservas. Grassly no retiene comisión por reserva.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="rounded-2xl border bg-muted/30 p-4 text-sm">
-          <p className="font-bold">{checking && !status ? 'Comprobando conexión…' : connected ? 'Cuenta de Mercado Pago vinculada' : 'Aún no hay una cuenta vinculada'}</p>
-          <p className="mt-1 text-muted-foreground">{connected
-            ? `Vendedor ${status.vendedor_mp_id ?? 'conectado'}. Los pagos aprobados se acreditan en esta cuenta.`
-            : 'Inicia sesión con la cuenta real del dueño o del local. No uses cuentas de prueba.'}</p>
+    <Card id="mercado-pago" className="scroll-mt-24 overflow-hidden">
+      <CardHeader className="gap-4 sm:flex sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7f7ff]">
+            <Image src="/mplogo.png" width={38} height={27} alt="" className="h-auto w-9" />
+          </div>
+          <div className="space-y-1">
+            <CardTitle>Mercado Pago</CardTitle>
+            <CardDescription>Cobra el adelanto de tus reservas online.</CardDescription>
+          </div>
         </div>
-        {waiting && !connected && <p role="status" className="text-sm">Completa la autorización en la otra pestaña y vuelve aquí.</p>}
-        {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+        <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${connected ? 'bg-emerald-50 text-emerald-700' : needsReconnect ? 'bg-amber-50 text-amber-800' : 'bg-muted text-muted-foreground'}`}>
+          <span className={`size-1.5 rounded-full ${connected ? 'bg-emerald-500' : needsReconnect ? 'bg-amber-500' : 'bg-slate-400'}`} />
+          {checking && !status ? 'Consultando' : connected ? 'Cuenta vinculada' : needsReconnect ? 'Requiere atención' : status ? 'Sin vincular' : 'Estado no disponible'}
+        </span>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {connected ? (
+          <div className="rounded-2xl border border-[#ccebf7] bg-[#f5fbfe] p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#087da9]">
+                <HugeiconsIcon icon={CheckmarkCircle01Icon} strokeWidth={2} className="size-5" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#397386]">Cuenta que recibe los pagos</p>
+                <p className="break-words font-bold text-foreground">{accountName ?? 'Cuenta de Mercado Pago vinculada'}</p>
+                {status.cuenta?.email && <p className="break-all text-sm text-muted-foreground">{status.cuenta.email}</p>}
+                {status.cuenta?.apodo && status.cuenta.apodo !== accountName && <p className="break-words text-sm text-muted-foreground">Usuario: {status.cuenta.apodo}</p>}
+                {status.vendedor_mp_id && <p className="text-xs text-muted-foreground">ID de vendedor: {status.vendedor_mp_id}</p>}
+                {linkedDate && <p className="text-xs text-muted-foreground">Vinculada el {linkedDate}</p>}
+              </div>
+            </div>
+            {!accountName && !status.cuenta?.email && <p className="mt-3 text-xs text-muted-foreground">No hay más datos disponibles de esta cuenta.</p>}
+          </div>
+        ) : (
+          <div className="rounded-2xl border bg-muted/25 p-4 sm:p-5">
+            <p className="font-semibold">{checking && !status ? 'Comprobando conexión…' : needsReconnect ? 'Vuelve a conectar tu cuenta' : status ? 'Conecta tu cuenta para recibir pagos' : 'No pudimos comprobar la conexión'}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{needsReconnect ? 'La conexión necesita renovarse para continuar con los cobros online.' : 'Vincula la cuenta de Mercado Pago donde deseas recibir los adelantos.'}</p>
+          </div>
+        )}
+
+        {waiting && <p role="status" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">Completa la autorización en la otra pestaña y vuelve aquí.</p>}
+        {errorMessage && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"><HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />{errorMessage}</p>}
+
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void connect()} disabled={connecting || checking}>
-            {connecting && <Spinner />}{connected ? 'Volver a vincular cuenta' : 'Conectar cuenta de Mercado Pago'}
+          <Button type="button" onClick={() => void connect()} disabled={connecting || checking || !status} className="bg-[#009ee3] text-white hover:bg-[#0087c1] hover:shadow-none">
+            {connecting && <Spinner />}{connected ? 'Vincular otra cuenta' : needsReconnect ? 'Volver a vincular' : 'Conectar con Mercado Pago'}
           </Button>
           <Button type="button" variant="outline" onClick={() => { setChecking(true); void refreshStatus() }} disabled={checking || connecting}>
-            {checking && <Spinner />}Actualizar estado
+            {checking ? <Spinner /> : <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} />}Actualizar estado
           </Button>
         </div>
-        {connected && <div className="space-y-3 rounded-2xl border p-4 text-sm">
-          <div className="rounded-xl bg-muted/30 p-3">
-            <p className="font-bold">Cobro online para este local: {localPaymentsEnabled === null ? 'sin consultar' : localPaymentsEnabled ? 'habilitado' : 'deshabilitado'}</p>
-            <p className="mt-1 text-muted-foreground">Al habilitarlo, los clientes podrán pagar el adelanto con dinero real desde el app. Puedes deshabilitarlo cuando quieras; los pagos por comprobante no se modifican.</p>
-            <Button
-              type="button"
-              className="mt-3"
-              size="sm"
-              variant={localPaymentsEnabled ? 'outline' : 'default'}
-              onClick={() => void setLocalPayments(!localPaymentsEnabled)}
-              disabled={checkingLocalPayments || localPaymentsEnabled === null}
-            >
-              {checkingLocalPayments && <Spinner />}{localPaymentsEnabled ? 'Deshabilitar cobro online' : 'Habilitar cobro online'}
-            </Button>
+
+        {connected && <div className="rounded-2xl border p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><HugeiconsIcon icon={Store01Icon} strokeWidth={2} className="size-5" /></span>
+              <div>
+                <p className="font-semibold">Cobros online en este local</p>
+                <p className="mt-1 max-w-lg text-sm text-muted-foreground">Permite ofrecer el pago del adelanto desde la app. Los pagos por comprobante siguen disponibles según tu configuración.</p>
+              </div>
+            </div>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${localPaymentsEnabled === null ? 'bg-muted text-muted-foreground' : localPaymentsEnabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+              {localPaymentsEnabled === null ? 'Sin consultar' : localPaymentsEnabled ? 'Habilitados' : 'Deshabilitados'}
+            </span>
           </div>
-          <p className="text-muted-foreground">La conexión se renueva automáticamente. Si Mercado Pago invalida el acceso, el panel pedirá volver a vincular la cuenta.</p>
+          <Button type="button" className="mt-4" size="sm" variant="outline" onClick={() => void setLocalPayments(!localPaymentsEnabled)} disabled={checkingLocalPayments || localPaymentsEnabled === null}>
+            {checkingLocalPayments && <Spinner />}{localPaymentsEnabled ? 'Deshabilitar cobros' : 'Habilitar cobros'}
+          </Button>
         </div>}
+        <p className="text-xs leading-relaxed text-muted-foreground">Los pagos se acreditan en la cuenta vinculada. Grassly no retiene comisión por reserva.</p>
       </CardContent>
     </Card>
   )
